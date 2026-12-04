@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.Map;
  // Intercepta excepciones en todos los @ResstController y devuelve JSON uniforme:
@@ -31,11 +32,21 @@ public class GlobalExceptionHandler {
                     .body(Map.of("mensaje", detalle));
 
         }
+        @ExceptionHandler(NoResourceFoundException.class)
+        public ResponseEntity<Map<String, String>> manejarRutaImcompleta (NoResourceFoundException ex) {
+                return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(Map.of("mensaje", "El recurso o endpoint solicitado no existe: " + ex.getResourcePath()));
 
+        }
         @ExceptionHandler(Exception.class)
         public ResponseEntity<Map<String, String>> manejarErorrGeneral (Exception ex) {
-            return ResponseEntity
-                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("mensaje", "Error interno del servidor: " + ex.getMessage()));
-        }
+                return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(Map.of("mensaje", "Error interno del servidor: " + ex.getMessage()));
+    }
+
 }
+
+
+
